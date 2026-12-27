@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 REPO = "ModAVD/ModAVDExtras"
-SHIM = {"nemu_connect", "nemu_disconnect", "nemu_get_display_id", "nemu_capture_display"}
+SHIM = {"absent_negative_control", "nemu_connect", "nemu_disconnect", "nemu_get_display_id", "nemu_capture_display"}
 
 def get(url):
     with urlopen(Request(url, headers={"User-Agent": "extras-abi-ci"}), timeout=30) as r:

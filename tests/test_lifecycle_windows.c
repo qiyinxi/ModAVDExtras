@@ -52,7 +52,7 @@ int main(void)
         sample now;
         if (!sample_process(&now)) return 1;
         printf("batch %d: handles %lu, threads %lu, private bytes %zu\n",batch,now.handles,now.threads,now.bytes);
-        if (batch>0 && (now.handles>prev.handles+2 || now.threads>prev.threads+1)) return 1;
+        if (batch>0 && now.handles < prev.handles+1000) { fputs("control: expected 1000 additional handles\n", stderr); return 1; }
 #ifndef __SANITIZE_ADDRESS__
         /* Page-granular process accounting: a coarse ceiling, not a proof of
          * zero leaks. AddressSanitizer quarantine deliberately retains blocks. */

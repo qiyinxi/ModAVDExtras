@@ -49,3 +49,31 @@ jobs:
           cmake -S . -B plain -DCMAKE_BUILD_TYPE=Release
           cmake --build plain --target modavd_extras
           python3 tests/check_release_abi.py plain
+
+  windows-control:
+    name: Windows client / MSVC ASan and exact exports
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build instrumented public client
+        shell: pwsh
+        run: |
+          cmake -S . -B checked -A x64 '-DCMAKE_C_FLAGS=/fsanitize=address' '-DCMAKE_EXE_LINKER_FLAGS=/INCREMENTAL:NO' '-DCMAKE_SHARED_LINKER_FLAGS=/INCREMENTAL:NO'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build checked --config RelWithDebInfo --parallel 2
+          exit $LASTEXITCODE
+      - name: Expect red for altered public resource count
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $runtime = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'VC\Tools\MSVC\*\bin\Hostx64\x64\clang_rt.asan_dynamic-x86_64.dll' | Select-Object -First 1
+          if (-not $runtime) { throw 'MSVC ASan runtime missing' }
+          $env:PATH = (Split-Path $runtime) + ';' + $env:PATH
+          ctest --test-dir checked -C RelWithDebInfo -R '^lifecycle_windows$' --no-tests=error --output-on-failure
+          exit $LASTEXITCODE
+      - name: Expect red for an extra required shim export
+        if: ${{ !cancelled() }}
+        run: python tests/check_release_abi.py checked/RelWithDebInfo
