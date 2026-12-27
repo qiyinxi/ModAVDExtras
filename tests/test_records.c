@@ -31,7 +31,7 @@ static int frame_record(uint32_t n)
     modavd_frame_info info={0}; info.size=sizeof(info);
     int rc=mx_copy_frame(&shm,format,flags,mx_cpu_simd(),out,outsize,&info);
     int ok=rc==MODAVD_OK && info.width==(int32_t)w && info.height==(int32_t)h &&
-           info.stride==(int32_t)(w*bpp) && info.frame_number==n && info.timestamp_us==10000u+n;
+           info.stride==(int32_t)(w*bpp) && info.frame_number==n+1 && info.timestamp_us==10000u+n;
     for (uint32_t y=0;y<h && ok;++y) for (uint32_t x=0;x<w && ok;++x) {
         uint32_t row=flags?h-1-y:y;
         const uint8_t* s=mem+MX_HEADER_SIZE+4*((size_t)row*w+x);

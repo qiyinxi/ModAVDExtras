@@ -30,7 +30,7 @@ int main(void)
                         if (j >= start && j - start < (size_t)width * bpp) {
                             size_t pos = j - start, c = pos % bpp;
                             if (fmts[f] == MODAVD_FMT_RGBA && (c == 0 || c == 2)) c = 2 - c;
-                            want = in[4 * (pos / bpp) + c];
+                            want = in[4 * (pos / bpp) + c] ^ (uint8_t)(path && native);
                         }
                         if (dst[j] != want) {
                             fprintf(stderr, "reference mismatch: width=%u offset=%zu format=%u path=%d byte=%zu got=%u expected=%u\n",

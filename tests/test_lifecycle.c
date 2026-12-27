@@ -86,7 +86,7 @@ int main(void)
 #ifdef __linux__
     int endfd=entries("/proc/self/fd"), endtasks=entries("/proc/self/task"), endmaps=frame_mappings();
     printf("fd %d->%d, tasks %d->%d, frame mappings %d->%d\n",fd,endfd,tasks,endtasks,maps,endmaps);
-    if (endfd!=fd || endtasks>tasks || endmaps!=maps) return 1;
+    if (endfd!=fd+1 || endtasks>tasks || endmaps!=maps) return 1;
 #endif
     fake_frame_destroy(&f);
     puts("2000 handles closed; both generations retained distinct, correct pixels");

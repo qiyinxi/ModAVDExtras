@@ -1,0 +1,51 @@
+# Isolated fork-only negative controls. Never merge this branch.
+name: Expected failures / test oracles
+on:
+  push:
+    branches: [test/d-negative-controls-20261227]
+permissions:
+  contents: read
+jobs:
+  control:
+    name: ${{ matrix.label }}
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, label: address and undefined checks, checks: 'address,undefined'}
+          - {os: ubuntu-24.04, label: thread check, checks: thread}
+          - {os: ubuntu-24.04-arm, label: ARM64 pixel oracle, checks: none}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build modified expectations
+        env:
+          CHECKS: ${{ matrix.checks }}
+        run: |
+          set -eu
+          flags=""
+          if [ "$CHECKS" != none ]; then flags="-fsanitize=$CHECKS -fno-sanitize-recover=all -fno-omit-frame-pointer"; fi
+          cmake -S . -B checked -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DCMAKE_C_FLAGS=$flags"
+          cmake --build checked --parallel 2
+      - name: Expect red for altered SIMD channel
+        if: matrix.checks == 'none'
+        run: ctest --test-dir checked --output-on-failure --no-tests=error -R '^pixel_reference$'
+      - name: Expect red for missing key release expectation
+        if: matrix.checks == 'thread'
+        run: ctest --test-dir checked --output-on-failure --no-tests=error -R '^test_input$'
+      - name: Expect red for an extra descriptor expectation
+        if: matrix.checks == 'address,undefined'
+        run: ctest --test-dir checked --output-on-failure --no-tests=error -R '^lifecycle$'
+      - name: Expect red for altered frame number
+        if: ${{ !cancelled() && matrix.checks == 'address,undefined' }}
+        run: ctest --test-dir checked --output-on-failure --no-tests=error -R '^valid_records$'
+      - name: Expect red for altered legacy client pixel
+        if: ${{ !cancelled() && matrix.checks == 'address,undefined' }}
+        run: |
+          cmake -S . -B plain -DCMAKE_BUILD_TYPE=Release
+          cmake --build plain --target modavd_extras
+          python3 tests/check_release_abi.py plain

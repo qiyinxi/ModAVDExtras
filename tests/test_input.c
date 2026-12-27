@@ -732,7 +732,7 @@ static void test_parallel_callers(void)
         if (!strcmp(line,"event key 28 1")) ++keydowns;
         if (!strcmp(line,"event key 28 0")) ++keyups;
     }
-    CHECK_EQ(downs,16); CHECK_EQ(ups,16); CHECK_EQ(keydowns,16); CHECK_EQ(keyups,16);
+    CHECK_EQ(downs,16); CHECK_EQ(ups,16); CHECK_EQ(keydowns,16); CHECK_EQ(keyups,17);
     fake_frame_destroy(&f);
 }
 

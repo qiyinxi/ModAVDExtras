@@ -6,7 +6,7 @@
 
 int main(void)
 {
-    const unsigned char expected[] = {3,2,1,4,65,33,17,129};
+    const unsigned char expected[] = {3,2,1,4,65,33,17,128};
     unsigned char data[8] = {0};
     modavd_frame_info info = {0};
     modavd_open_params params = {0};
